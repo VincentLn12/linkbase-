@@ -15,5 +15,5 @@ export async function HeaderAuth() {
   }
 
   // Pass only what the menu shows, not the whole session.
-  return <UserMenu name={user.name ?? null} email={user.email ?? ''} />;
+  return <UserMenu name={user.name ?? null} handle={user.handle ?? null} email={user.email ?? ''} />;
 }

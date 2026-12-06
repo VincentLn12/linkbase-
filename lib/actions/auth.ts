@@ -4,6 +4,7 @@ import { AuthError } from 'next-auth';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 
+import { pickValues } from '@/lib/actions/pick-values';
 import { RATE_LIMITED_CODE, signIn, signOut } from '@/lib/auth/auth';
 import { hashPassword } from '@/lib/auth/password';
 import { getSafeRedirect } from '@/lib/auth/redirect';
@@ -12,6 +13,7 @@ import { User } from '@/lib/db/models/user';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import type { ActionResult } from '@/lib/types/action-result';
 import { signInSchema, signUpSchema } from '@/lib/validation/auth';
+import { handleSchema } from '@/lib/validation/handle';
 
 const SIGN_UP_LIMIT = 5;
 const SIGN_UP_WINDOW_SECONDS = 60 * 60;
@@ -21,17 +23,6 @@ const RATE_LIMITED_MESSAGE = 'Too many attempts. Please try again later.';
 
 function isDuplicateKeyError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === DUPLICATE_KEY_ERROR;
-}
-
-function pickValues(formData: FormData, keys: string[]): Record<string, string> {
-  const values: Record<string, string> = {};
-  for (const key of keys) {
-    const value = formData.get(key);
-    if (typeof value === 'string') {
-      values[key] = value;
-    }
-  }
-  return values;
 }
 
 async function getOrigin(): Promise<string> {
@@ -45,7 +36,7 @@ export async function signUpUser(
   _previousState: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
-  const values = pickValues(formData, ['name', 'email']);
+  const values = pickValues(formData, ['name', 'email', 'handle']);
   const parsed = signUpSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
@@ -78,8 +69,15 @@ export async function signUpUser(
     throw error;
   }
 
+  // The landing page can pass a handle along. It only pre-fills the next step, and an
+  // invalid one is dropped.
+  const requestedHandle = handleSchema.safeParse(formData.get('handle'));
+  const redirectTo = requestedHandle.success
+    ? `/choose-handle?handle=${requestedHandle.data}`
+    : '/choose-handle';
+
   try {
-    await signIn('credentials', { email, password, redirectTo: '/dashboard' });
+    await signIn('credentials', { email, password, redirectTo });
   } catch (error) {
     // signIn redirects by throwing, so anything that isn't an AuthError must pass through.
     if (error instanceof AuthError) {

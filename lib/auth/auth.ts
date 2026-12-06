@@ -18,7 +18,7 @@ class RateLimitedError extends CredentialsSignin {
   code = RATE_LIMITED_CODE;
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
@@ -49,23 +49,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        return { id: user._id.toString(), name: user.name, email: user.email };
+        return { id: user._id.toString(), name: user.name, email: user.email, handle: user.handle };
       },
     }),
   ],
   callbacks: {
     ...authConfig.callbacks,
-    jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user?.id) {
         token.id = user.id;
+        token.handle = user.handle;
       }
+
+      // The update payload can come from the client, so it is ignored. The handle is
+      // always re-read from the database, the only source we trust.
+      if (trigger === 'update' && typeof token.id === 'string') {
+        await connect();
+        const current = await User.findById(token.id).select('handle').lean();
+        token.handle = current?.handle;
+      }
+
       return token;
-    },
-    session({ session, token }) {
-      if (typeof token.id === 'string') {
-        session.user.id = token.id;
-      }
-      return session;
     },
   },
 });

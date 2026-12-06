@@ -46,11 +46,14 @@ Each layer must hold on its own. A Server Action is a public HTTP endpoint, so i
 ## Implementation
 
 - **NextAuth v5 (Auth.js) beta**, pinned exact (`next-auth@5.0.0-beta.32`). npm `latest` is still v4, but the `auth()` and proxy model here is v5.
-- **Credentials provider** (email and password), **JWT sessions**, no adapter. Signup asks for name, email, and password only. The handle is chosen in a separate step.
+- **Credentials provider** (email and password), **JWT sessions**, no adapter. Signup asks for name, email, and password only. The handle is chosen in a separate step, right after signup (see below).
 - **Split config:** `lib/auth/auth.config.ts` is edge-safe (no database or bcrypt) and is what `proxy.ts` uses. `lib/auth/auth.ts` adds the Credentials provider and the callbacks.
 - **Protected by default:** the `authorized` callback in `auth.config.ts` lists the public paths (`/`, `/user/*`, the auth pages). Everything else requires a session. Signed-in users visiting `/sign-in` or `/sign-up` are redirected to `/dashboard`.
 - **Passwords:** hashed with bcrypt (cost 12). Passwords are capped at 72 bytes, the bcrypt limit. Unknown emails still run a hash compare so timing doesn't reveal which emails exist.
 - **Sign-in errors** are always the same generic message. The sign-in rate limit lives in `authorize`, because `/api/auth` can be called directly and would skip anything in the action.
+- **Handle gate:** every signed-in user needs a handle. The JWT and session carry `handle`. The `authorized` callback sends a signed-in user with no handle to `/choose-handle` from any protected path, and sends one with a handle away from `/choose-handle`, `/sign-in`, and `/sign-up` to `/dashboard`.
+- **Session callback lives in `auth.config.ts`**, not `auth.ts`, because the proxy only sees what the edge-safe config puts in the session.
+- **Refreshing the handle claim:** after `claimHandle` saves, it calls `unstable_update` to reissue the cookie. The `jwt` callback ignores the update payload (the client can post to the session endpoint) and re-reads `handle` from the database.
 - **Session helpers:** `getCurrentUser()` and `requireUserId()` in `lib/auth/session.ts`. Every Server Action gets identity from these.
 - **Redirects:** `callbackUrl` is accepted only if it is same-origin (`lib/auth/redirect.ts`).
 - The one Route Handler for auth is `app/api/auth/[...nextauth]/route.ts`, which NextAuth requires.

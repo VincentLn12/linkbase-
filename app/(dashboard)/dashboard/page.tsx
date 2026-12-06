@@ -27,7 +27,8 @@ async function Welcome() {
   return (
     <section>
       <h1 className="display text-5xl text-forest">Welcome, {user.name ?? user.email}</h1>
-      <p className="mt-4 text-neutral-600">Your dashboard is on its way.</p>
+      {user.handle && <p className="mt-4 text-neutral-600">Your handle: @{user.handle}</p>}
+      <p className="mt-2 text-neutral-600">Your dashboard is on its way.</p>
     </section>
   );
 }

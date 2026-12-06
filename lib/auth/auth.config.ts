@@ -29,7 +29,7 @@ export const authConfig = {
     },
 
     // Runs in proxy.ts. Everything is protected unless it is listed as public here.
-    authorized({ auth, request: { nextUrl } }) {
+    authorized({ auth, request: { nextUrl, method } }) {
       const isSignedIn = Boolean(auth?.user);
       const hasHandle = Boolean(auth?.user?.handle);
       const { pathname } = nextUrl;
@@ -49,6 +49,11 @@ export const authConfig = {
 
       // A signed-in user can't use the app until they have picked a handle.
       if (pathname === CHOOSE_HANDLE_PATH) {
+        // A Server Action POST from a stale tab can't follow a redirect. claimHandle keeps
+        // an existing handle and redirects to /dashboard itself.
+        if (method === 'POST') {
+          return true;
+        }
         return hasHandle ? Response.redirect(new URL('/dashboard', nextUrl)) : true;
       }
 

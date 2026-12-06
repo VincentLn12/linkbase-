@@ -56,7 +56,7 @@ type ActionResult<T> =
 - Expected failures (invalid input) are returned so the form can render them inline.
 - Unexpected errors (database down, bugs) are thrown and caught by the nearest `error.tsx`. See `errors-and-validation.md`.
 - Return plain data the client can use, not raw Mongoose documents. Never return error messages or stack traces.
-- Define the result type once in `lib/types/`.
+- Define the result type once in `lib/types/action-result.ts`. A failure can carry `fieldErrors`, a `formError` for problems that belong to no field, and `values` (submitted non-secret values, never passwords) so the form can refill itself.
 
 ## Refreshing views
 
@@ -67,15 +67,15 @@ type ActionResult<T> =
 
 ## Conventions
 
+- Forms use `useActionState` with the action, which receives `(previousState, formData)`.
+- Action files live in `lib/actions/`, one file per feature area (for example `lib/actions/auth.ts`).
 - Action names are verb-first: `createLink`, `updateLink`, `deleteLink`. See `architecture.md`.
 - Put actions in files marked `'use server'`. Don't add the directive inside Client Components.
 - Don't trust client-sent ids for ownership. Update and delete with `{ _id, userId }` in the filter. See `database.md`.
 
 ## TBD
 
-- Where action files live (for example `lib/actions/` or next to each feature).
-- The final `ActionResult` shape, including results for expected failures other than validation, such as a handle already taken.
-- Whether forms use `useActionState` or call actions directly.
+- Results for expected failures other than validation and rate limits, such as a handle already taken.
 
 ## Related docs
 

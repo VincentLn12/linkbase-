@@ -40,7 +40,7 @@ const schema = new Schema(
 );
 ```
 
-Whether `handle` is unique, and whether uniqueness is global or per user, is **TBD**. Decide per model before adding `unique: true`.
+`handle` on the User model is globally unique (sparse, so users without a handle yet don't collide). Decide per model before adding `unique: true` elsewhere.
 
 When exporting a model, reuse an existing one to avoid an `OverwriteModelError` on hot reload: `models.Link || model('Link', schema)`.
 
@@ -55,6 +55,23 @@ When exporting a model, reuse an existing one to avoid an `OverwriteModelError` 
 - If no user is signed in, stop before querying.
 
 Public pages that must read data by `handle` without a session are an exception. They are **TBD**. Define a separate, explicit read path for them and don't loosen the scoped queries above.
+
+## Models
+
+### User (`lib/db/models/user.ts`)
+
+| Field | Rules |
+|---|---|
+| `name` | required, trimmed, max 80 |
+| `email` | required, lowercase, trimmed, **unique index** |
+| `passwordHash` | required, `select: false` (use `.select('+passwordHash')` to read it) |
+| `handle` | optional, lowercase, **sparse unique index**. Set by the handle-selection step after signup. |
+
+A user's `_id` is the `userId` that scopes every other model. `handle` is globally unique.
+
+### RateLimit (`lib/db/models/rate-limit.ts`)
+
+Counter per key with a TTL index on `expiresAt`. Used by `lib/rate-limit.ts`. See `security.md`.
 
 ## Related docs
 

@@ -9,6 +9,7 @@ import { signOutUser } from '@/lib/actions/auth';
 
 type UserMenuProps = {
   name: string | null;
+  handle: string | null;
   email: string;
 };
 
@@ -19,7 +20,7 @@ function getMenuItems(container: HTMLElement | null): HTMLElement[] {
   return Array.from(container?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
 }
 
-export function UserMenu({ name, email }: UserMenuProps) {
+export function UserMenu({ name, handle, email }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -127,6 +128,7 @@ export function UserMenu({ name, email }: UserMenuProps) {
         >
           <div className="mb-1 border-b border-neutral-200 px-3 pt-2 pb-3">
             <p className="truncate text-[15px] font-semibold">{displayName}</p>
+            {handle && <p className="truncate text-sm text-neutral-600">@{handle}</p>}
             <p className="truncate text-sm text-neutral-600">{email}</p>
           </div>
           <Link

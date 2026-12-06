@@ -9,7 +9,12 @@ import { signUpUser } from '@/lib/actions/auth';
 
 import { FormError } from './form-error';
 
-export function SignUpForm() {
+type SignUpFormProps = {
+  /** A handle carried over from the landing page. Only pre-fills the next step. */
+  handle?: string;
+};
+
+export function SignUpForm({ handle }: SignUpFormProps) {
   const [state, formAction, isPending] = useActionState(signUpUser, null);
 
   const failure = state && !state.ok ? state : null;
@@ -17,6 +22,7 @@ export function SignUpForm() {
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-5">
+      {handle && <input type="hidden" name="handle" value={handle} />}
       <FormError message={failure?.formError} />
       <Input
         id="name"

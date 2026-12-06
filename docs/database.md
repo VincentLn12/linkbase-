@@ -65,9 +65,9 @@ Public pages that must read data by `handle` without a session are an exception.
 | `name` | required, trimmed, max 80 |
 | `email` | required, lowercase, trimmed, **unique index** |
 | `passwordHash` | required, `select: false` (use `.select('+passwordHash')` to read it) |
-| `handle` | optional, lowercase, **sparse unique index**. Set by the handle-selection step after signup. |
+| `handle` | optional, lowercase, **sparse unique index**. Set once by `claimHandle` after signup. Rules in `lib/validation/handle.ts`: 3 to 30 characters, `a-z 0-9 _`, starts with a letter or number, and not on the reserved list. |
 
-A user's `_id` is the `userId` that scopes every other model. `handle` is globally unique.
+A user's `_id` is the `userId` that scopes every other model. `handle` is globally unique and **set once**: `claimHandle` only writes when the user has none. Changing it later is out of scope.
 
 ### RateLimit (`lib/db/models/rate-limit.ts`)
 

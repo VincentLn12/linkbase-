@@ -1,22 +1,11 @@
-'use client';
-
-import { useState } from 'react';
-import type { FormEvent } from 'react';
-
 export function ClaimForm() {
-  const [claimed, setClaimed] = useState(false);
-
-  // Sign-up isn't built yet (see docs/auth.md), so the form only confirms locally.
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setClaimed(true);
-  }
-
   return (
     <div>
+      {/* A plain GET form: it sends the handle to the sign-up page, no JavaScript needed. */}
       <form
         id="signup"
-        onSubmit={handleSubmit}
+        action="/sign-up"
+        method="get"
         className="flex max-w-[500px] flex-col gap-2 rounded-[20px] bg-neutral-0 p-2 focus-within:shadow-[0_0_0_2px_#fff,0_0_0_4px_#2665D6] sm:flex-row sm:rounded-full sm:p-1.5"
       >
         <label
@@ -31,6 +20,8 @@ export function ClaimForm() {
             placeholder="yourname"
             aria-label="Choose your username"
             autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
             className="h-12 min-w-0 flex-1 bg-transparent px-1 text-ink outline-none focus-visible:shadow-none"
           />
         </label>
@@ -41,11 +32,6 @@ export function ClaimForm() {
           Claim your link
         </button>
       </form>
-      {claimed && (
-        <p role="status" className="mt-3.5 ml-[18px] text-sm font-semibold text-forest">
-          Nice — check your inbox to finish signing up.
-        </p>
-      )}
       <p className="mt-3.5 ml-[18px] text-sm text-forest">Free forever. No card needed.</p>
     </div>
   );

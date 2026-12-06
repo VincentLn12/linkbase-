@@ -12,7 +12,8 @@ Run this after a plan is approved (see `plan-feature`). If there is no approved 
 1. **Read the approved plan**, saved at `./plans/<current-branch>.md`. Get the branch with `git branch --show-current`.
 2. **Read the relevant docs in `/docs` first.** Start with the ones the plan lists, usually `architecture.md` and `coding-standards.md`, plus the matching feature areas (`database.md`, `routing.md`, `auth.md`, `data-fetching.md`, `data-mutations.md`, `errors-and-validation.md`, `security.md`, `ui.md`, `design-system.md`).
 3. **Pull live library docs through Context7** before writing code that uses a library (Next.js, Mongoose, NextAuth, Zod, and others). Don't rely on training data for API signatures, config, or version-specific behavior. If Context7 has no entry for a library, say so before proceeding. For Next.js, also check `node_modules/next/dist/docs/`, as `AGENTS.md` requires.
-4. **Build the feature** following the plan's file list and the doc conventions. If the plan and a doc conflict, or something needed is **TBD** in the docs, stop and ask instead of guessing.
+4. **Load the `vercel-react-best-practices` skill** before writing React or Next.js code. If a rule conflicts with `/docs` or the approved plan, follow `/docs` and the plan.
+5. **Build the feature** following the plan's file list and the doc conventions. If the plan and a doc conflict, or something needed is **TBD** in the docs, stop and ask instead of guessing.
 
 ## Scope
 

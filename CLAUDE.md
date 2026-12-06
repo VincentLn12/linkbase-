@@ -45,3 +45,9 @@ Whenever a new file is created in `/docs`, add it to the Project Docs section be
 Before writing code that uses Next.js, Mongoose, NextAuth, Zod, or any other library, pull the current docs through Context7 first. Don't rely on training data for API signatures, config, or version-specific behavior.
 
 If Context7 has no entry for a library, say so before proceeding.
+
+## React Best Practices (Vercel skill)
+
+Use the `vercel-react-best-practices` skill whenever you write, review, or refactor React or Next.js code: components, pages, data fetching, bundle size, or performance work. Invoke it before writing the code, not after.
+
+The project's `/docs` conventions and the installed Next.js docs win over the skill. If a rule conflicts with them (for example on caching, exports, or data fetching), follow `/docs` and say so.

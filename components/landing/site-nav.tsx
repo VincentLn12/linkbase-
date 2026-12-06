@@ -1,4 +1,7 @@
-import Link from 'next/link';
+import { Suspense } from 'react';
+
+import { HeaderAuth } from '@/components/header/header-auth';
+import { SignedOutActions } from '@/components/header/signed-out-actions';
 
 export function SiteNav() {
   return (
@@ -18,20 +21,9 @@ export function SiteNav() {
             FAQ
           </a>
         </div>
-        <div className="flex gap-2">
-          <Link
-            href="/sign-in"
-            className="flex h-11 items-center rounded-full bg-neutral-100 px-5 text-[15px] font-semibold transition duration-[120ms] ease-out hover:bg-neutral-200"
-          >
-            Log in
-          </Link>
-          <a
-            href="#signup"
-            className="flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold whitespace-nowrap text-neutral-0 transition duration-[120ms] ease-out hover:bg-[#2E2E2C]"
-          >
-            Sign up free
-          </a>
-        </div>
+        <Suspense fallback={<SignedOutActions />}>
+          <HeaderAuth />
+        </Suspense>
       </nav>
     </header>
   );

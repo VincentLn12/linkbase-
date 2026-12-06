@@ -36,7 +36,9 @@ Rate limit these actions to stop abuse:
 
 - Limit per user id where there is a session, and per IP address where there isn't (sign-in).
 - When the limit is hit, return a clear typed result (see `errors-and-validation.md`) rather than throwing.
-- Limits, window sizes, and where counters are stored (in memory, MongoDB, or an external store) are **TBD**. In-memory counters don't work across multiple server instances.
+- Counters are stored in MongoDB (`lib/rate-limit.ts`), so limits hold across server instances. Windows are fixed and expire through a TTL index.
+- Current limits: **sign-in** 5 attempts per 15 minutes per IP and email, enforced in the NextAuth `authorize` function. **Sign-up** 5 per hour per IP. Link creation is **TBD** until that feature exists.
+- The IP comes from `x-forwarded-for`. That is only trustworthy behind a proxy that sets it, such as Vercel. Behind anything else, check how the header is set before relying on it.
 
 ## User-generated content
 
@@ -55,7 +57,7 @@ User-generated content, such as link URLs and titles, is untrusted.
 ## TBD
 
 - Final CSP.
-- Rate limit values and storage.
+- Rate limit for link creation.
 - Dependency auditing (for example `npm audit` in CI).
 
 ## Related docs

@@ -20,3 +20,14 @@ No test runner is configured yet.
 - `next.config.ts` enables `cacheComponents` and `partialPrefetching`. With Cache Components, data fetching and caching follow the `"use cache"` / Suspense model: read the docs in `node_modules/next/dist/docs/` before writing data-fetching code instead of relying on older Next.js patterns.
 - Tailwind runs through a Turbopack loader rule (`@tailwindcss/turbopack` on `*.css`), not PostCSS — there is no `postcss.config`.
 - Import alias: `@/*` maps to the repo root.
+
+## Doc Convention
+
+Whenever a new file is created in `/docs`, add it to the Project Docs section below with one line on what it covers and when to read it.
+
+## Project Docs
+
+- `docs/design-system.md` — Design system foundations (tokens, Tailwind v3/v4 setup, fonts, palette). Read before styling anything or touching theme/globals.css.
+- `docs/ui.md` — UI components, layout patterns, accessibility, and porting notes for Next.js. Read before building or modifying any component or page layout.
+- `docs/architecture.md` — App Router structure, Server vs Client Components, `/lib` and `/components` layout, naming conventions. Read before adding files, components, or Server Actions.
+- `docs/database.md` — MongoDB/Mongoose setup: cached connection, model location, schema rules, user-scoped queries. Read before writing models, queries, or Server Actions that touch data.

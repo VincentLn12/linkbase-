@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm start` — serve the production build
 - `npm run lint` — ESLint (flat config in `eslint.config.mjs`, `eslint-config-next`)
 
-No test runner is configured yet.
+- `npm test` — Vitest unit tests (`vitest run`); `npm run test:watch` for watch mode. See `docs/testing.md`.
 
 ## Stack and architecture
 
@@ -39,6 +39,7 @@ Whenever a new file is created in `/docs`, add it to the Project Docs section be
 - `docs/data-mutations.md` — Server Action write flow: session, Zod validation, user-scoped write, revalidation, typed results. Read before writing or changing any Server Action.
 - `docs/security.md` — Secrets and env files, security headers, rate limiting, escaping user content, outbound link rules. Read before handling secrets, headers, user-generated content, or abuse protection.
 - `docs/git-conventions.md` — Conventional Commits, branch naming, PR-only merges to main, human review. Read before committing, branching, or opening a pull request.
+- `docs/testing.md` — Vitest unit tests next to source, Playwright MCP QA via `run-qa-suite`, separate test database (`MONGODB_URI_TEST`), test independence. Read before writing tests, running QA, or touching test config.
 
 ## Live Docs (Context7)
 

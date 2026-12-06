@@ -37,3 +37,5 @@ Whenever a new file is created in `/docs`, add it to the Project Docs section be
 - `docs/errors-and-validation.md` — Zod validation at the Server Action boundary, typed result objects for field errors, thrown unexpected errors, logging, and what the client may see. Read before writing Server Actions, forms, or error handling.
 - `docs/data-fetching.md` — Direct DB reads in Server Components, user/handle query scoping, `"use cache"` with tags and invalidation, uncached private data. Read before fetching or caching data, or invalidating after mutations.
 - `docs/data-mutations.md` — Server Action write flow: session, Zod validation, user-scoped write, revalidation, typed results. Read before writing or changing any Server Action.
+- `docs/security.md` — Secrets and env files, security headers, rate limiting, escaping user content, outbound link rules. Read before handling secrets, headers, user-generated content, or abuse protection.
+- `docs/git-conventions.md` — Conventional Commits, branch naming, PR-only merges to main, human review. Read before committing, branching, or opening a pull request.

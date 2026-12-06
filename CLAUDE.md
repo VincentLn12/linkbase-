@@ -39,3 +39,9 @@ Whenever a new file is created in `/docs`, add it to the Project Docs section be
 - `docs/data-mutations.md` — Server Action write flow: session, Zod validation, user-scoped write, revalidation, typed results. Read before writing or changing any Server Action.
 - `docs/security.md` — Secrets and env files, security headers, rate limiting, escaping user content, outbound link rules. Read before handling secrets, headers, user-generated content, or abuse protection.
 - `docs/git-conventions.md` — Conventional Commits, branch naming, PR-only merges to main, human review. Read before committing, branching, or opening a pull request.
+
+## Live Docs (Context7)
+
+Before writing code that uses Next.js, Mongoose, NextAuth, Zod, or any other library, pull the current docs through Context7 first. Don't rely on training data for API signatures, config, or version-specific behavior.
+
+If Context7 has no entry for a library, say so before proceeding.

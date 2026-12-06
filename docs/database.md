@@ -1,0 +1,61 @@
+# Linkbase database
+
+MongoDB accessed through Mongoose. Mongoose handles the schema, validation, and connection pooling.
+
+## Layout
+
+```
+lib/db/
+  connect.ts        Connection helper (cached, single connection)
+  models/           Mongoose models, one file per model
+```
+
+- The connection helper lives in `lib/db/`.
+- Models live in `lib/db/models/`. Files are kebab-case, for example `link.ts`.
+
+## Connection
+
+- Use a **single cached connection**, reused across Server Actions in both development and production.
+- Cache the connection (and its in-flight promise) on `globalThis`. In development, hot reloads re-evaluate modules, and a module-level variable would open a new connection on every reload.
+- Call the connect helper at the start of every Server Action or data function before touching a model. It returns the cached connection if one exists.
+- Connection pooling is handled by Mongoose. Don't create extra connections or clients.
+- The connection string comes from an environment variable (for example `MONGODB_URI`). Never hard-code it or commit it.
+
+## Schemas
+
+Every schema must:
+
+- Use **strict mode**, so fields not in the schema are dropped. Don't turn it off.
+- Enable **timestamps** (`createdAt`, `updatedAt`).
+- Define **validation** in the schema (required, min/max length, enums, match) rather than in callers.
+- Have **indexes on `userId` and `handle`**.
+
+```ts
+const schema = new Schema(
+  {
+    userId: { type: String, required: true, index: true },
+    handle: { type: String, required: true, index: true },
+  },
+  { strict: true, timestamps: true },
+);
+```
+
+Whether `handle` is unique, and whether uniqueness is global or per user, is **TBD**. Decide per model before adding `unique: true`.
+
+When exporting a model, reuse an existing one to avoid an `OverwriteModelError` on hot reload: `models.Link || model('Link', schema)`.
+
+## Access control
+
+**Every query is scoped to the signed-in user's id**, so a user can only ever touch their own data.
+
+- Get the user id from the auth helpers in `lib/auth/`. Never take it from client input, form fields, or URL params.
+- Include `userId` in the filter of every read, update, and delete, for example `Link.find({ userId })` and `Link.findOneAndUpdate({ _id, userId }, update)`.
+- Never query by `_id` alone. A bare `findById` can return another user's document.
+- Set `userId` on create from the session, not from the payload.
+- If no user is signed in, stop before querying.
+
+Public pages that must read data by `handle` without a session are an exception. They are **TBD**. Define a separate, explicit read path for them and don't loosen the scoped queries above.
+
+## Related docs
+
+- `architecture.md`: where `lib/db` and `lib/auth` sit in the codebase and the naming conventions.

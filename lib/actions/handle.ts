@@ -21,6 +21,39 @@ function isDuplicateKeyError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === DUPLICATE_KEY_ERROR;
 }
 
+const CHECK_LIMIT = 60;
+const CHECK_WINDOW_SECONDS = 60;
+
+export type HandleAvailability =
+  | { status: 'available'; handle: string }
+  | { status: 'invalid' | 'taken' | 'limited'; message: string };
+
+/**
+ * Read-only check while the user types. It only helps the UI: claimHandle and the
+ * unique index still decide on submit.
+ */
+export async function checkHandleAvailability(input: unknown): Promise<HandleAvailability> {
+  const userId = await requireUserId();
+
+  const parsed = handleSchema.safeParse(input);
+  if (!parsed.success) {
+    return { status: 'invalid', message: parsed.error.issues[0]?.message ?? 'That handle is not valid' };
+  }
+
+  const limit = await checkRateLimit(`check-handle:${userId}`, CHECK_LIMIT, CHECK_WINDOW_SECONDS);
+  if (!limit.allowed) {
+    return { status: 'limited', message: 'Slow down a little. Try again in a moment.' };
+  }
+
+  await connect();
+  const owner = await User.findOne({ handle: parsed.data }).select('_id').lean();
+  if (owner && String(owner._id) !== userId) {
+    return { status: 'taken', message: 'That one’s taken. Try a suggestion below.' };
+  }
+
+  return { status: 'available', handle: parsed.data };
+}
+
 export async function claimHandle(
   _previousState: ActionResult | null,
   formData: FormData,

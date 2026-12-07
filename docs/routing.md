@@ -11,7 +11,8 @@ app/
   (auth)/                   Auth routes (public)
     sign-in/page.tsx        /sign-in
     sign-up/page.tsx        /sign-up
-    choose-handle/page.tsx  /choose-handle (needs a session)
+  (onboarding)/             Full-screen onboarding (needs a session)
+    choose-handle/page.tsx  /choose-handle
   (dashboard)/              Authenticated routes (protected)
     dashboard/page.tsx      /dashboard
     add-links/page.tsx      /add-links
@@ -36,7 +37,7 @@ Route groups in parentheses don't appear in the URL. `(dashboard)` and `(auth)` 
 
 ## Auth routes
 
-`/choose-handle` lives in `(auth)` for its layout but is **not public**: it requires a session and is only for users who have no handle yet. The landing page's claim form is a plain GET form to `/sign-up?handle=...`. The handle only pre-fills `/choose-handle` and reserves nothing.
+`/choose-handle` lives in its own `(onboarding)` group, with a full-screen two-column layout from the Welcome design, and is **not public**: it requires a session and is only for users who have no handle yet. The landing page's claim form is a plain GET form to `/sign-up?handle=...`. The handle only pre-fills `/choose-handle` and reserves nothing.
 
 - Auth routes sit under the `(auth)` route group.
 - Exact paths (`/sign-in`, sign-up, and so on) are **TBD**. They depend on the providers chosen in `auth.md`.

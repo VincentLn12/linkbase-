@@ -15,7 +15,7 @@ How data is read and cached. Writes go through Server Actions (see `errors-and-v
 
 | Data | Scoped by |
 |---|---|
-| Private user data (dashboard, add-links) | Signed-in user's id, from the session on the server |
+| Private user data (dashboard) | Signed-in user's id, from the session on the server |
 | Public profile (`/user/[handle]`) | The `handle` |
 
 - Private queries always include `userId`. See `database.md` and `auth.md`.

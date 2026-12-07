@@ -69,6 +69,19 @@ Public pages that must read data by `handle` without a session are an exception.
 
 A user's `_id` is the `userId` that scopes every other model. `handle` is globally unique and **set once**: `claimHandle` only writes when the user has none. Changing it later is out of scope.
 
+### Link (`lib/db/models/link.ts`)
+
+| Field | Rules |
+|---|---|
+| `userId` | required ObjectId, set from the session on create |
+| `title` | required, trimmed, 1 to 100 characters |
+| `url` | required, trimmed, max 2048, must start with `http://` or `https://` |
+
+- Validation lives in `lib/validation/link.ts` (`linkInputSchema`), shared by `createLink` and `updateLink` in `lib/actions/links.ts`.
+- One compound index, `{ userId: 1, createdAt: -1 }`, serves the dashboard list (newest first) and every `{ _id, userId }` update and delete.
+- **No `handle` on Link**, an exception to the "index `handle` on every schema" rule above. The public profile looks up the user by handle, then the links by `userId`, so a future handle change doesn't have to rewrite every link.
+- Reads for the dashboard go through `getLinksForUser` in `lib/db/links.ts`, which returns plain `LinkDto` objects.
+
 ### RateLimit (`lib/db/models/rate-limit.ts`)
 
 Counter per key with a TTL index on `expiresAt`. Used by `lib/rate-limit.ts`. See `security.md`.

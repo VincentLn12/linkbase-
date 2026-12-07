@@ -14,7 +14,6 @@ app/
     choose-handle/page.tsx  /choose-handle (needs a session)
   (dashboard)/              Authenticated routes (protected)
     dashboard/page.tsx      /dashboard
-    add-links/page.tsx      /add-links
   api/                      Route Handlers (webhooks and callbacks only)
 ```
 
@@ -25,7 +24,7 @@ Route groups in parentheses don't appear in the URL. `(dashboard)` and `(auth)` 
 | `/` | Public |
 | `/user/[handle]` | Public, open to everyone |
 | `(auth)/*` | Public, so signed-out users can sign in |
-| `(dashboard)/*` (dashboard, add-links) | Authenticated |
+| `(dashboard)/*` (dashboard) | Authenticated |
 
 ## Protected routes
 
@@ -59,7 +58,7 @@ Route files (`page`, `layout`, `loading`, `error`) are the only files that use d
 
 ## TBD
 
-- Whether the dashboard has nested routes beyond `dashboard` and `add-links`.
+- Whether the dashboard gets nested routes. Adding, editing, and deleting links all happen on `/dashboard` (a dialog and inline row editing), so there is no `/add-links` route.
 - Not-found and error behavior for an unknown `/user/[handle]`.
 
 ## Related docs

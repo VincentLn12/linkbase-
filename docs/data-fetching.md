@@ -41,6 +41,8 @@ Don't use `unstable_cache`. It is replaced by `"use cache"`.
 
 ### Public profile caching
 
+Implemented in `lib/db/profile.ts` (`getPublicProfile`), tagged `profile:<handle>`. `createLink`, `updateLink`, `deleteLink` and `claimHandle` call `updateTag` on it, so edits and a newly claimed handle (even one that was a cached 404) show up immediately.
+
 The public profile is the main candidate for caching, since it is the same for every visitor.
 
 ```ts

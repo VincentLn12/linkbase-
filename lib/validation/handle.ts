@@ -43,5 +43,5 @@ export const handleSchema = z
   .min(3, 'Handle must be at least 3 characters')
   .max(30, 'Handle must be 30 characters or fewer')
   .regex(/^[a-z0-9]/, 'Handle must start with a letter or number')
-  .regex(/^[a-z0-9_]+$/, 'Use only letters, numbers, and underscores')
+  .regex(/^[a-z0-9_-]+$/, 'Use only lowercase letters, numbers, hyphens, and underscores')
   .refine((value) => !RESERVED_HANDLES.has(value), { error: 'That handle is not available' });

@@ -2,26 +2,20 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { AuthCard } from '@/components/auth/auth-card';
-import { ChooseHandleForm } from '@/components/auth/choose-handle-form';
+import { ChooseHandleFlow } from '@/components/onboarding/choose-handle-flow';
 import { getCurrentUser } from '@/lib/auth/session';
 import { handleSchema } from '@/lib/validation/handle';
 
 export const metadata: Metadata = {
-  title: 'Choose your handle — Linkbase',
+  title: 'Welcome — Linkbase',
 };
 
 export default function ChooseHandlePage({ searchParams }: PageProps<'/choose-handle'>) {
   return (
-    <AuthCard
-      title="Choose your handle"
-      description="This is your public Linkbase address. Pick one you're happy to share."
-    >
-      {/* The session and searchParams are request-time data, so they are read inside Suspense. */}
-      <Suspense fallback={<div aria-hidden className="h-[230px]" />}>
-        <ChooseHandleContent searchParams={searchParams} />
-      </Suspense>
-    </AuthCard>
+    // The session and searchParams are request-time data, so they are read inside Suspense.
+    <Suspense fallback={<div aria-hidden className="min-h-screen" />}>
+      <ChooseHandleContent searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -42,5 +36,10 @@ async function ChooseHandleContent({
   const { handle } = await searchParams;
   const suggestion = handleSchema.safeParse(handle);
 
-  return <ChooseHandleForm defaultHandle={suggestion.success ? suggestion.data : undefined} />;
+  return (
+    <ChooseHandleFlow
+      defaultHandle={suggestion.success ? suggestion.data : ''}
+      name={user.name ?? ''}
+    />
+  );
 }

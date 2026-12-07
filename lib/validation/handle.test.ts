@@ -9,7 +9,7 @@ function errorMessages(input: unknown): string[] {
 
 describe('handleSchema', () => {
   describe('valid handles', () => {
-    it.each(['maya', 'maya_01', 'a1b', '007', 'a_b', 'x'.repeat(30)])('accepts %s', (input) => {
+    it.each(['maya', 'maya_01', 'ma-ya', 'maya-roams_01', 'a1b', '007', 'a_b', 'x'.repeat(30)])('accepts %s', (input) => {
       expect(handleSchema.safeParse(input).success).toBe(true);
     });
 
@@ -41,14 +41,14 @@ describe('handleSchema', () => {
   });
 
   describe('characters', () => {
-    it('rejects a leading underscore', () => {
-      expect(errorMessages('_maya')).toContain('Handle must start with a letter or number');
+    it.each(['_maya', '-maya'])('rejects a leading %s', (input) => {
+      expect(errorMessages(input)).toContain('Handle must start with a letter or number');
     });
 
-    it.each(['Maya!', 'ma ya', 'ma-ya', 'ma.ya', 'maya@home', 'มายา', 'mäya', 'ma/ya'])(
+    it.each(['Maya!', 'ma ya', 'ma.ya', 'maya@home', 'มายา', 'mäya', 'ma/ya'])(
       'rejects %s',
       (input) => {
-        expect(errorMessages(input)).toContain('Use only letters, numbers, and underscores');
+        expect(errorMessages(input)).toContain('Use only lowercase letters, numbers, hyphens, and underscores');
       },
     );
   });

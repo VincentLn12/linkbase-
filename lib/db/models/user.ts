@@ -29,7 +29,8 @@ const userSchema = new Schema<UserDocument>(
   { strict: true, timestamps: true },
 );
 
-// Sparse so users without a handle yet don't collide on a missing value.
+// Sparse so users without a handle yet don't collide on a missing value. It also serves
+// the public profile lookup by handle; query with a lowercased value to use it.
 userSchema.index({ handle: 1 }, { unique: true, sparse: true });
 
 export const User = (models.User as Model<UserDocument> | undefined) ?? model<UserDocument>('User', userSchema);

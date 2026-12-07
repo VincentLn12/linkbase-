@@ -77,3 +77,25 @@ Note: we are on `main`. Create `feat/choose-handle` before building. The plan is
 - User submits `ab`, `Maya!`, `_maya`, or `admin`: an inline field error shows for each and nothing is saved.
 - Second user submits a handle that is already taken (try `MAYA` too): inline "taken" error and no change to either account.
 - User claims a handle in one tab, then submits the form from a stale second tab: no error, no overwrite, and they land on `/dashboard`.
+
+---
+
+# Follow-up: onboarding to the Welcome design
+
+Requested rules: unique, 3 to 30 characters, lowercase letters, numbers, hyphens, and underscores. Every authenticated route redirects to `/choose-handle` until a handle is set, then to `/dashboard`. The public profile at `/user/[handle]` uses it.
+
+## Changes
+
+- `lib/validation/handle.ts`: allow `-` (`^[a-z0-9_-]+$`). Still must start with a letter or number. Tests updated.
+- `lib/actions/handle.ts`: `checkHandleAvailability`, a read-only action for the live check while typing (session, Zod, 60 per minute per user). `claimHandle` and the unique index still decide on submit.
+- `lib/validation/suggest-handles.ts`: three valid ideas from the typed handle or the user's name.
+- Route moved to `app/(onboarding)/choose-handle/` with its own layout. The URL is unchanged.
+- `components/onboarding/choose-handle-flow.tsx` and `profile-preview.tsx` build the Welcome design: form on the left, plum art panel with a phone that mirrors the handle on the right.
+- Index: the existing unique sparse `handle` index already serves both uniqueness and the profile lookup. No new index.
+
+## Where this differs from the design
+
+- Dots aren't allowed (design) because the rules say hyphens and underscores.
+- "You can always change it later" is replaced, because a handle is set once for now.
+- "Step 1 of 3" becomes a single progress bar marked "Last step", since onboarding has one step.
+- Terms and Privacy links stay `#` until those pages exist.

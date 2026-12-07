@@ -54,7 +54,7 @@ When exporting a model, reuse an existing one to avoid an `OverwriteModelError` 
 - Set `userId` on create from the session, not from the payload.
 - If no user is signed in, stop before querying.
 
-Public pages that must read data by `handle` without a session are an exception. They are **TBD**. Define a separate, explicit read path for them and don't loosen the scoped queries above.
+Public pages that must read data by `handle` without a session are an exception. There is exactly **one** such read path: `getPublicProfile(handle)` in `lib/db/profile.ts`. It selects only `handle` from User and `title`/`url` from Link, and maps through `toPublicLinks` (`lib/profile/public-profile.ts`), which also drops any non-http(s) URL. Don't loosen the scoped queries above, and add new public fields there deliberately.
 
 ## Models
 

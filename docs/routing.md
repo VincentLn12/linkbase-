@@ -22,9 +22,16 @@ Route groups in parentheses don't appear in the URL. `(dashboard)` and `(auth)` 
 | Route | Access |
 |---|---|
 | `/` | Public |
-| `/user/[handle]` | Public, open to everyone |
+| `/user/[handle]` | Public, open to everyone. Unknown or invalid handles return a real **404** (`app/user/[handle]/not-found.tsx`). See below. |
 | `(auth)/*` | Public, so signed-out users can sign in |
 | `(dashboard)/*` (dashboard) | Authenticated |
+
+## Public profile (`/user/[handle]`)
+
+- `ensureStatic = 'navigation'` plus a placeholder `generateStaticParams` make the first request for an unlisted handle wait for the full render. Without it, Cache Components streams an App Shell with a `200` before `notFound()` can run.
+- The handle is checked with `handleSchema` first; invalid values 404 without a query.
+- Mixed case (`/user/Maya`) redirects to lowercase in `next dev`, but the production static output serves the page directly. A canonical link to the lowercase URL covers that case.
+- Links open in a new tab with `rel="noopener noreferrer nofollow ugc"`.
 
 ## Protected routes
 
@@ -59,7 +66,6 @@ Route files (`page`, `layout`, `loading`, `error`) are the only files that use d
 ## TBD
 
 - Whether the dashboard gets nested routes. Adding, editing, and deleting links all happen on `/dashboard` (a dialog and inline row editing), so there is no `/add-links` route.
-- Not-found and error behavior for an unknown `/user/[handle]`.
 
 ## Related docs
 
